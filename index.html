@@ -1,0 +1,54 @@
+import React, { useState, useEffect } from 'react';
+
+export default function App(){
+  const blankTeam = ['Levantador','Ponteiro A','Central A','Oposto','Central B','Ponteiro B'];
+  const [screen,setScreen]=useState('home');
+  const [teams,setTeams]=useState([{name:'Time Principal', players:blankTeam}]);
+  const [teamIndex,setTeamIndex]=useState(0);
+  const [players,setPlayers]=useState(blankTeam);
+  const [rotation,setRotation]=useState(1);
+  const [history,setHistory]=useState([]);
+
+  useEffect(()=>{ setPlayers(teams[teamIndex].players); },[teamIndex]);
+
+  const rotate=()=>{
+    setHistory(h=>[players,...h].slice(0,10));
+    const p=[players[3],players[0],players[1],players[4],players[5],players[2]];
+    setPlayers(p);
+    savePlayers(p);
+    setRotation(r=>r===6?1:r+1);
+  };
+
+  const undo=()=>{
+    if(!history.length) return;
+    const p=history[0];
+    setPlayers(p);
+    savePlayers(p);
+    setHistory(h=>h.slice(1));
+    setRotation(r=>r===1?6:r-1);
+  };
+
+  const savePlayers=(p)=>{
+    const t=[...teams];
+    t[teamIndex]={...t[teamIndex], players:p};
+    setTeams(t);
+  };
+
+  const edit=(i,v)=>{
+    const p=[...players]; p[i]=v; setPlayers(p); savePlayers(p);
+  };
+
+  const addTeam=()=>{
+    const name=prompt('Nome do time');
+    if(!name) return;
+    setTeams([...teams,{name,players:[...blankTeam]}]);
+  };
+
+  const styles={bg:{fontFamily:'Arial, sans-serif',background:'#0b0b0b',minHeight:'100vh',color:'#fff',padding:'16px'},title:{color:'#FFD700',fontSize:'32px',fontWeight:'700',textAlign:'center'},btn:{background:'#FFD700',color:'#000',padding:'14px',borderRadius:'12px',border:'none',width:'100%',fontWeight:'700',marginTop:'10px'},dark:{background:'#1b1b1b',color:'#fff',padding:'12px',borderRadius:'12px',marginTop:'10px'},grid:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px',marginTop:'12px'},card:{background:'#1a1a1a',padding:'10px',borderRadius:'12px'},input:{width:'100%',padding:'8px',borderRadius:'8px',border:'none',marginTop:'6px'}};
+
+  if(screen==='home') return <div style={styles.bg}><div style={styles.title}>Rodízio Pro</div><button style={styles.btn} onClick={()=>setScreen('teams')}>Entrar</button></div>;
+
+  if(screen==='teams') return <div style={styles.bg}><div style={styles.title}>Times</div>{teams.map((t,i)=><button key={i} style={styles.dark} onClick={()=>{setTeamIndex(i);setScreen('game')}}>{t.name}</button>)}<button style={styles.btn} onClick={addTeam}>+ Novo Time</button></div>;
+
+  return <div style={styles.bg}><div style={styles.title}>Rodízio Pro</div><div style={{textAlign:'center'}}> {teams[teamIndex].name} • Rotação {rotation}</div><div style={styles.grid}>{players.map((p,i)=><div key={i} style={styles.card}>Pos {i+1}<input style={styles.input} value={p} onChange={e=>edit(i,e.target.value)} /></div>)}</div><button style={styles.btn} onClick={rotate}>🔄 Próximo Rodízio</button><button style={styles.dark} onClick={undo}>↩️ Desfazer</button><button style={styles.dark} onClick={()=>setScreen('teams')}>🏠 Times</button></div>;
+}
